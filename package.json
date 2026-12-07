@@ -1,0 +1,13 @@
+{
+  "name": "biblioteca",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "bun run src/principal.ts",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "typescript": "5.9.3"
+  }
+}
