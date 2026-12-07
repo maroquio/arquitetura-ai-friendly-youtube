@@ -1,10 +1,11 @@
+import { Database } from "bun:sqlite";
 import { Leitor } from "@/modulos/emprestimos/dominio/leitor";
 import { Emprestar } from "@/modulos/emprestimos/fatias/emprestar/emprestar";
 import { rotaEmprestar } from "@/modulos/emprestimos/fatias/emprestar/rota";
-import { LeitoresEmMemoria } from "@/modulos/emprestimos/infra/leitores-em-memoria";
+import { LeitoresSqlite } from "@/modulos/emprestimos/infra/leitores-sqlite";
 
 // Raiz de composição: o único lugar que conhece todas as peças.
-const leitores = new LeitoresEmMemoria();
+const leitores = new LeitoresSqlite(new Database("biblioteca.sqlite"));
 await leitores.salvar(new Leitor("ana"));
 const catalogo = { existe: async (id: string) => id.startsWith("X") };
 const pendencias = { temMulta: async () => false };
