@@ -1,10 +1,12 @@
 import { Emprestimo } from "./emprestimo";
+import type { EventoDeEmprestimo } from "./eventos";
 import { Prazo } from "./prazo";
 
 // Raiz do agregado: toda mudança nos empréstimos passa por ela.
 export class Leitor {
   static readonly LIMITE = 3;
   private readonly emprestimos: Emprestimo[];
+  private eventos: EventoDeEmprestimo[] = [];
 
   constructor(readonly id: string, emprestimos: Emprestimo[] = []) {
     this.emprestimos = [...emprestimos];
@@ -25,6 +27,7 @@ export class Leitor {
     const prazo = Prazo.aPartirDe(hoje);
     const emprestimo = new Emprestimo(crypto.randomUUID(), exemplarId, prazo);
     this.emprestimos.push(emprestimo);
+    this.eventos.push({ tipo: "ExemplarEmprestado", leitorId: this.id, exemplarId });
     return emprestimo;
   }
 
@@ -33,6 +36,20 @@ export class Leitor {
     if (!emprestimo) {
       throw new Error("Este exemplar não está com o leitor");
     }
-    emprestimo.devolver(hoje);
+    const diasDeAtraso = emprestimo.devolver(hoje);
+    if (diasDeAtraso > 0) {
+      this.eventos.push({
+        tipo: "DevolucaoAtrasada",
+        leitorId: this.id,
+        exemplarId,
+        diasDeAtraso,
+      });
+    }
+  }
+
+  retirarEventos(): EventoDeEmprestimo[] {
+    const eventos = this.eventos;
+    this.eventos = [];
+    return eventos;
   }
 }

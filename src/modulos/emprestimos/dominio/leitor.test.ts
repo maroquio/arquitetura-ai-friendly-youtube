@@ -18,4 +18,12 @@ describe("Leitor", () => {
     leitor.devolver("X1", hoje);
     expect(leitor.ativos).toHaveLength(0);
   });
+
+  test("a devolução atrasada vira um evento", () => {
+    const leitor = new Leitor("ana");
+    leitor.emprestar("X1", hoje);
+    leitor.devolver("X1", new Date("2026-03-21"));
+    const tipos = leitor.retirarEventos().map((e) => e.tipo);
+    expect(tipos).toEqual(["ExemplarEmprestado", "DevolucaoAtrasada"]);
+  });
 });
