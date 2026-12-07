@@ -1,20 +1,21 @@
 import { Database } from "bun:sqlite";
-import { Leitor } from "@/modulos/emprestimos/dominio/leitor";
-import { Emprestar } from "@/modulos/emprestimos/fatias/emprestar/emprestar";
-import { rotaEmprestar } from "@/modulos/emprestimos/fatias/emprestar/rota";
-import { LeitoresSqlite } from "@/modulos/emprestimos/infra/leitores-sqlite";
+import { criarAcervo } from "@/modulos/acervo/modulo";
+import { criarEmprestimos } from "@/modulos/emprestimos/modulo";
 
-// Raiz de composição: o único lugar que conhece todas as peças.
-const leitores = new LeitoresSqlite(new Database("biblioteca.sqlite"));
-await leitores.salvar(new Leitor("ana"));
-const catalogo = { existe: async (id: string) => id.startsWith("X") };
-const pendencias = { temMulta: async () => false };
-const emprestar = new Emprestar(leitores, catalogo, pendencias);
+// Raiz de composição: liga os módulos; só ela conhece todos.
+const db = new Database("biblioteca.sqlite");
+const hoje = () => new Date(process.env.HOJE ?? Date.now());
+const acervo = criarAcervo();
+const emprestimos = criarEmprestimos({
+  db,
+  acervo,
+  pendencias: { temMulta: async () => false },
+  hoje,
+});
+db.run("INSERT OR IGNORE INTO leitores VALUES ('ana'), ('bruno')");
 
 const servidor = Bun.serve({
   port: 4000,
-  routes: {
-    "/emprestimos": { POST: rotaEmprestar(emprestar) },
-  },
+  routes: { ...emprestimos.rotas },
 });
 console.log(`Biblioteca no ar em ${servidor.url}`);
