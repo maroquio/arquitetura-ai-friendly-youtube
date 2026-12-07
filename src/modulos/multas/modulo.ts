@@ -2,6 +2,8 @@ import type { Barramento } from "@/compartilhado/barramento";
 import type { DevolucaoAtrasada } from "@/modulos/emprestimos/contratos";
 import type { MultasApi } from "./api";
 import type { Multa } from "./dominio/multa";
+import { PagarMultas } from "./fatias/pagar-multas/pagar-multas";
+import { rotaPagarMultas } from "./fatias/pagar-multas/rota";
 import { RegistrarMulta } from "./fatias/registrar-multa/registrar-multa";
 
 // Monta o módulo de multas: os dados ficam só aqui dentro.
@@ -16,5 +18,11 @@ export function criarMultas(barramento: Barramento) {
       return multas.some((m) => m.devedorId === devedorId && m.pendente);
     },
   };
-  return { api, rotas: {} };
+  const pagar = new PagarMultas(multas);
+  return {
+    api,
+    rotas: {
+      "/multas/pagamento": { POST: rotaPagarMultas(pagar) },
+    },
+  };
 }
